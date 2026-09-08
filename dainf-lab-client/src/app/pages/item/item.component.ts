@@ -34,7 +34,14 @@ import { CategoryService } from '../category/category.service';
 import { LoanService } from '../loan/loan.service';
 import { UserService } from '../user/user.service';
 import { ActiveLoansDialog } from './active-loans-dialog/active-loans-dialog';
-import { Asset, Item, ItemType } from './item';
+import {
+  Asset,
+  Item,
+  ItemClassification,
+  ItemReturnPolicy,
+  ItemType,
+  StockControlType,
+} from './item';
 import { ItemService } from './item.service';
 import { MessageService } from 'primeng/api';
 
@@ -111,6 +118,12 @@ export class ItemComponent implements OnInit {
     siorg: [null],
     location: [null, Validators.compose([Validators.maxLength(255)])],
     type: [null, Validators.required],
+
+    classification: [null],
+    returnPolicy: [null],
+    stockControlType: [null],
+    individualControl: [false],
+
     quantity: [
       { value: null, disabled: true },
       Validators.compose([Validators.required]),
@@ -140,6 +153,29 @@ export class ItemComponent implements OnInit {
     { label: 'Durável', value: 'DURABLE' },
   ];
 
+  itemClassificationOptions: LabelValue<ItemClassification>[] = [
+    { label: 'Equipamento', value: 'EQUIPMENT' },
+    { label: 'Placa/Módulo', value: 'BOARD_MODULE' },
+    { label: 'Componente eletrônico', value: 'ELECTRONIC_COMPONENT' },
+    { label: 'Cabo/Adaptador', value: 'CABLE_ADAPTER' },
+    { label: 'Ferramenta', value: 'TOOL' },
+    { label: 'Acessório', value: 'ACCESSORY' },
+    { label: 'Material de consumo', value: 'CONSUMABLE_MATERIAL' },
+    { label: 'Outro', value: 'OTHER' },
+  ];
+
+  itemReturnPolicyOptions: LabelValue<ItemReturnPolicy>[] = [
+    { label: 'Mesmo dia', value: 'SAME_DAY' },
+    { label: 'Data definida', value: 'CUSTOM_DATE' },
+    { label: 'Fim do semestre', value: 'END_OF_SEMESTER' },
+    { label: 'Não necessita devolução', value: 'NON_RETURNABLE' },
+  ];
+
+  stockControlTypeOptions: LabelValue<StockControlType>[] = [
+    { label: 'Quantidade controlada', value: 'CONTROLLED' },
+    { label: 'Quantidade ilimitada', value: 'UNLIMITED' },
+  ];
+
   cols: Column<Item>[] = [
     { field: 'code', header: 'Código' },
     { field: 'name', header: 'Nome' },
@@ -152,13 +188,13 @@ export class ItemComponent implements OnInit {
         item.type === 'CONSUMABLE'
           ? item.location?.toUpperCase()
           : Array.from(
-              new Set(
-                item.assets
-                  ?.map((asset) => asset?.location)
-                  .filter((loc) => loc && String(loc).trim() !== '')
-                  .map((loc) => String(loc).trim().toUpperCase())
-              )
-            ).join(', '),
+            new Set(
+              item.assets
+                ?.map((asset) => asset?.location)
+                .filter((loc) => loc && String(loc).trim() !== '')
+                .map((loc) => String(loc).trim().toUpperCase())
+            )
+          ).join(', '),
     },
   ];
 
@@ -167,7 +203,7 @@ export class ItemComponent implements OnInit {
     { field: 'location', header: 'Localização' },
   ];
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   onEntityLoad(item: Item) {
     if (item && item.assets) {
@@ -175,18 +211,18 @@ export class ItemComponent implements OnInit {
       const sortedAssets = [...item.assets].sort((a, b) => {
         const locA = (a.location || '').trim();
         const locB = (b.location || '').trim();
-        
+
         if (!locA && locB) return 1;
         if (locA && !locB) return -1;
-        
+
         const locCmp = locA.localeCompare(locB, 'pt-BR', { numeric: true, sensitivity: 'base' });
         if (locCmp !== 0) return locCmp;
-        
+
         const serA = (a.serialNumber || '').trim();
         const serB = (b.serialNumber || '').trim();
         return serA.localeCompare(serB, 'pt-BR', { numeric: true, sensitivity: 'base' });
       });
-      
+
       this.form.patchValue({ assets: sortedAssets });
     }
   }

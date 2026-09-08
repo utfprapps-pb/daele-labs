@@ -1,6 +1,9 @@
 package br.edu.utfpr.dainf.model;
 
+import br.edu.utfpr.dainf.enums.ItemClassification;
+import br.edu.utfpr.dainf.enums.ItemReturnPolicy;
 import br.edu.utfpr.dainf.enums.ItemType;
+import br.edu.utfpr.dainf.enums.StockControlType;
 import br.edu.utfpr.dainf.shared.Identifiable;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -61,6 +64,21 @@ public class Item implements Identifiable<Long> {
     @NotNull(message = "O campo 'Tipo' é obrigatório")
     @Enumerated(EnumType.STRING)
     private ItemType type;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "classification")
+    private ItemClassification classification;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "return_policy")
+    private ItemReturnPolicy returnPolicy;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "stock_control_type")
+    private StockControlType stockControlType;
+
+    @Column(name = "individual_control")
+    private Boolean individualControl;
 
     @Column(name = "code", unique = true)
     private String code;

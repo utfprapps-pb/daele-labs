@@ -1,6 +1,9 @@
 package br.edu.utfpr.dainf.dto;
 
+import br.edu.utfpr.dainf.enums.ItemClassification;
 import br.edu.utfpr.dainf.enums.ItemType;
+import br.edu.utfpr.dainf.enums.ItemReturnPolicy;
+import br.edu.utfpr.dainf.enums.StockControlType;
 import br.edu.utfpr.dainf.model.ItemImage;
 import br.edu.utfpr.dainf.shared.Identifiable;
 import jakarta.validation.Valid;
@@ -43,6 +46,12 @@ public class ItemDTO implements Identifiable<Long> {
 
     @NotNull(message = "O campo 'Tipo' é obrigatório")
     private ItemType type;
+    
+    private ItemClassification classification;
+    private ItemReturnPolicy returnPolicy;
+    private StockControlType stockControlType;
+    private Boolean individualControl;
 
     private String code;
+
 }
