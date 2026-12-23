@@ -1,5 +1,6 @@
 package br.edu.utfpr.dainf.exception;
 
+import br.edu.utfpr.dainf.storage.StorageObjectNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.jboss.logging.Logger;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -71,6 +73,23 @@ public class ExceptionHandlerAdvice {
         Map<String, String> errors = new HashMap<>();
         errors.put("message", exception.getMessage());
         return new WarnMessage(HttpStatus.BAD_REQUEST.value(), exception.getMessage(), request.getServletPath(), errors);
+    }
+
+    @ExceptionHandler({StorageObjectNotFoundException.class})
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public WarnMessage handlerStorageObjectNotFound(StorageObjectNotFoundException exception, HttpServletRequest request) {
+        Map<String, String> errors = new HashMap<>();
+        errors.put("message", exception.getMessage());
+        return new WarnMessage(HttpStatus.NOT_FOUND.value(), exception.getMessage(), request.getServletPath(), errors);
+    }
+
+    @ExceptionHandler({MaxUploadSizeExceededException.class})
+    @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
+    public WarnMessage handlerMaxUploadSize(MaxUploadSizeExceededException exception, HttpServletRequest request) {
+        String message = "Arquivo maior que o limite permitido.";
+        Map<String, String> errors = new HashMap<>();
+        errors.put("message", message);
+        return new WarnMessage(HttpStatus.PAYLOAD_TOO_LARGE.value(), message, request.getServletPath(), errors);
     }
 
     @ExceptionHandler({Exception.class})

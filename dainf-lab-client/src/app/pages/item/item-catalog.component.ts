@@ -126,6 +126,9 @@ export class ItemCatalogComponent implements OnInit, OnDestroy {
     if (this.filterDebounceTimer) {
       clearTimeout(this.filterDebounceTimer);
     }
+    Object.values(this.imageUrls())
+      .filter((url) => url.startsWith('blob:'))
+      .forEach((url) => URL.revokeObjectURL(url));
   }
 
   loadItems() {
@@ -197,10 +200,16 @@ export class ItemCatalogComponent implements OnInit, OnDestroy {
 
   onImageError(item: Item) {
     const key = String(item.id);
-    this.imageUrls.update((urls) => ({
-      ...urls,
-      [key]: this.placeholderImage,
-    }));
+    this.setImageUrl(key, this.placeholderImage);
+  }
+
+  /** Troca a URL da imagem do item, revogando a URL de blob anterior. */
+  private setImageUrl(key: string, url: string) {
+    const previous = this.imageUrls()[key];
+    if (previous && previous !== url && previous.startsWith('blob:')) {
+      URL.revokeObjectURL(previous);
+    }
+    this.imageUrls.update((urls) => ({ ...urls, [key]: url }));
   }
 
   private prefetchImageForItem(item: Item) {
@@ -210,17 +219,21 @@ export class ItemCatalogComponent implements OnInit, OnDestroy {
     if (!imagePath || this.imageUrls()[key]) return;
 
     if (imagePath.startsWith('http')) {
-      this.imageUrls.update((urls) => ({ ...urls, [key]: imagePath }));
+      this.setImageUrl(key, imagePath);
       return;
     }
 
-    this.storageService.getSignedUrl(imagePath, 'GET').subscribe({
-      next: (url) => this.imageUrls.update((urls) => ({ ...urls, [key]: url })),
-      error: (err) =>
+    // A imagem vem da API autenticada: <img> nao manda o token, entao baixa o
+    // blob pelo HttpClient e usa uma URL local (revogada ao trocar ou sair).
+    this.storageService.get(imagePath).subscribe({
+      next: (blob) => this.setImageUrl(key, URL.createObjectURL(blob)),
+      error: (err) => {
         console.error('Erro ao carregar imagem do item', {
           id: item.id,
           error: err,
-        }),
+        });
+        this.setImageUrl(key, this.placeholderImage);
+      },
     });
   }
 
